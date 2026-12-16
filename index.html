@@ -1,1 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pay Online | GMD Technologies</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Receipt Download & Magic Confetti Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 
+  <style>
+    :root {
+      --bg: #040711;
+      --card: rgba(13, 21, 38, 0.85);
+      --border: rgba(56, 189, 248, 0.22);
+      --primary: #3b82f6;
+      --cyan: #06b6d4;
+      --purple: #8b5cf6;
+      --accent: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 14px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Cosmic Moving Aura Background */
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      z-index: -1;
+      opacity: 0.45;
+      animation: floatOrb 10s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 320px;
+      height: 320px;
+      background: #2563eb;
+      top: -60px;
+      left: -60px;
+    }
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      background: #7c3aed;
+      bottom: -60px;
+      right: -60px;
+      animation-delay: -5s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, 25px) scale(1.12); }
+    }
+
+    /* Subtle Star Particles */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.18) 1px, transparent 1px);
+      background-size: 28px 28px;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(59, 130, 246, 0.15);
+      position: relative;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* Glowing Top Border Line */
+    .container::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 15%;
+      right: 15%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #a855f7, transparent);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      padding-bottom: 16px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(90deg, rgba(59,130,246,0.2), rgba(139,92,246,0.2));
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      background: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 0.5; }
+    }
+
+    /* Magic Shimmer Title */
+    .magic-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      background: linear-gradient(90deg, #ffffff, #38bdf8, #c084fc, #ffffff);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shineText 4s linear infinite;
+    }
+
+    @keyframes shineText {
+      to { background-position: 200% center; }
+    }
+
+    .header p {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* QR Box with Laser Scan Magic */
+    .qr-wrapper {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .qr-img-area {
+      position: relative;
+      width: 215px;
+      height: 215px;
+      margin: 0 auto;
+    }
+
+    .qr-img-area img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .laser-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #2563eb, #06b6d4, #2563eb, transparent);
+      box-shadow: 0 0 12px #3b82f6;
+      animation: scanLaser 2.6s ease-in-out infinite;
+    }
+
+    @keyframes scanLaser {
+      0%, 100% { top: 6px; }
+      50% { top: 204px; }
+    }
+
+    .scan-hint {
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .upi-apps-strip {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .upi-pill {
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Copy UPI Row */
+    .upi-copy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px dashed rgba(56, 189, 248, 0.4);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .upi-copy-row span {
+      color: #e0f2fe;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .copy-btn {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .copy-btn:active { transform: scale(0.95); }
+
+    /* Quick Amount Chips */
+    .quick-amounts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .amt-chip {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #e2e8f0;
+      padding: 7px 4px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.2s;
+    }
+    .amt-chip:hover, .amt-chip.active {
+      background: rgba(59, 130, 246, 0.25);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .form-group input {
+      width: 100%;
+      background: rgba(9, 14, 26, 0.9);
+      border: 1px solid #263552;
+      color: white;
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-size: 14px;
+      outline: none;
+      transition: 0.2s;
+    }
+    .form-group input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.25s;
+      text-decoration: none;
+    }
+
+    .btn-upi {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-bottom: 14px;
+    }
+    .btn-upi:hover {
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+
+    .btn-confirm {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: white;
+      margin-top: 6px;
+      box-shadow: 0 8px 25px rgba(59, 130, 246, 0.35);
+    }
+    .btn-confirm:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(124, 58, 237, 0.45);
+    }
+
+    .divider {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin: 15px 0 12px;
+    }
+
+    /* RECEIPT SECTION (HIDDEN UNTIL UTR SUBMITTED) */
+    #receiptSection {
+      display: none;
+      animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.93) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .thank-you-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(6, 182, 212, 0.15));
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #34d399;
+      padding: 15px;
+      border-radius: 15px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .thank-you-banner h2 { font-size: 18px; margin-bottom: 4px; color: #ffffff; }
+    .thank-you-banner p { font-size: 12px; color: #a7f3d0; line-height: 1.4; }
+
+    /* PRINTABLE RECEIPT CARD */
+    #receiptCard {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      position: relative;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .rec-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed #cbd5e1;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .rec-top h3 { font-size: 16.5px; font-weight: 800; color: #0f172a; }
+    .rec-top p { font-size: 11px; color: #64748b; }
+
+    .paid-stamp {
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #86efac;
+    }
+
+    .rec-amount {
+      text-align: center;
+      background: #f1f5f9;
+      padding: 12px;
+      border-radius: 11px;
+      margin-bottom: 14px;
+    }
+    .rec-amount span { font-size: 11px; color: #64748b; display: block; font-weight: 600; }
+    .rec-amount strong { font-size: 27px; font-weight: 800; color: #0f172a; }
+
+    .rec-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 6.5px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .rec-row span:first-child { color: #64748b; }
+    .rec-row span:last-child { font-weight: 700; color: #1e293b; text-align: right; max-width: 60%; word-break: break-word; }
+
+    .rec-footer {
+      text-align: center;
+      font-size: 10.5px;
+      color: #64748b;
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-download {
+      background: #1e293b;
+      color: white;
+      border: 1px solid #334155;
+    }
+    .btn-download:hover { background: #334155; }
+
+    .btn-whatsapp {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: white;
+      box-shadow: 0 6px 20px rgba(22, 163, 74, 0.35);
+    }
+    .btn-whatsapp:hover { transform: translateY(-1px); }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+    .footer-note a { color: #60a5fa; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <div class="container" id="mainCard">
+    <!-- STEP 1: PAYMENT PORTAL -->
+    <div id="paymentSection">
+      <div class="header">
+        <div class="brand-badge">
+          <span class="pulse-dot"></span> Verified Payment Gateway
+        </div>
+        <h1 class="magic-title">GMD Technologies</h1>
+        <p>Web • App • Digital Solutions • gmdtech.in</p>
+      </div>
+
+      <div class="qr-wrapper">
+        <div class="qr-img-area">
+          <!-- Repository mein qr.png naam se apna QR upload karein -->
+          <img src="qr.png" alt="GMD Technologies UPI QR">
+          <div class="laser-line"></div>
+        </div>
+        <div class="scan-hint">Scan QR with any UPI App to Pay</div>
+        <div class="upi-apps-strip">
+          <span class="upi-pill">PhonePe</span>
+          <span class="upi-pill">Google Pay</span>
+          <span class="upi-pill">Paytm</span>
+          <span class="upi-pill">BHIM</span>
+        </div>
+      </div>
+
+      <div class="upi-copy-row">
+        <span id="upiText">Gmdtechnologies@axl</span>
+        <button class="copy-btn" id="copyBtn" onclick="copyUPI()">Copy UPI</button>
+      </div>
+
+      <div class="form-group">
+        <label>Your Name / Business Name *</label>
+        <input type="text" id="payerName" placeholder="Enter your full name" required>
+      </div>
+
+      <div class="form-group">
+        <label>Quick Select or Enter Amount (₹) *</label>
+        <div class="quick-amounts">
+          <div class="amt-chip" onclick="setAmount(500, this)">₹500</div>
+          <div class="amt-chip" onclick="setAmount(1500, this)">₹1,500</div>
+          <div class="amt-chip" onclick="setAmount(2500, this)">₹2,500</div>
+          <div class="amt-chip" onclick="setAmount(5000, this)">₹5,000</div>
+        </div>
+        <input type="number" id="payAmount" placeholder="e.g. 1500" oninput="updateUPILink()" required>
+      </div>
+
+      <div class="form-group">
+        <label>Service / Purpose (Optional)</label>
+        <input type="text" id="payPurpose" placeholder="e.g. Website Development / Domain">
+      </div>
+
+      <!-- Direct Mobile UPI App Open Button -->
+      <a id="upiDeepLink" href="upi://pay?pa=Gmdtechnologies@axl&pn=GMD%20Technologies&cu=INR" class="btn btn-upi">
+        ⚡ Open UPI App to Pay Directly
+      </a>
+
+      <div class="divider">─── Payment hone ke baad niche 12-digit UTR dalein ───</div>
+
+      <div class="form-group">
+        <label>12-Digit UTR / UPI Ref No. *</label>
+        <input type="text" id="utrNumber" maxlength="12" placeholder="Payment app se 12-digit UTR No. dalein" required>
+      </div>
+
+      <button class="btn btn-confirm" onclick="generateReceipt()">
+        ✨ Verify Payment & Get Receipt
+      </button>
+    </div>
+
+    <!-- STEP 2: THANK YOU & RECEIPT (UNLOCKS AFTER PAYMENT) -->
+    <div id="receiptSection">
+      <div class="thank-you-banner">
+        <h2>🎉 Thank You for Your Payment!</h2>
+        <p>Aapka payment successfully record ho gaya hai. Niche se receipt download karein ya 1-click mein WhatsApp par bhejein.</p>
+      </div>
+
+      <div id="receiptCard">
+        <div class="rec-top">
+          <div>
+            <h3>GMD Technologies</h3>
+            <p>Web & App Development • gmdtech.in</p>
+          </div>
+          <div class="paid-stamp">PAID ✓</div>
+        </div>
+
+        <div class="rec-amount">
+          <span>Amount Paid</span>
+          <strong id="recAmount">₹0</strong>
+        </div>
+
+        <div class="rec-row">
+          <span>Receipt No.</span>
+          <span id="recId">#GMD-0000</span>
+        </div>
+        <div class="rec-row">
+          <span>Paid By</span>
+          <span id="recName">-</span>
+        </div>
+        <div class="rec-row">
+          <span>Service / Purpose</span>
+          <span id="recPurpose">-</span>
+        </div>
+        <div class="rec-row">
+          <span>Paid To UPI</span>
+          <span>Gmdtechnologies@axl</span>
+        </div>
+        <div class="rec-row">
+          <span>UTR / Ref No.</span>
+          <span id="recUtr">-</span>
+        </div>
+        <div class="rec-row">
+          <span>Date & Time</span>
+          <span id="recDate">-</span>
+        </div>
+
+        <div class="rec-footer">
+          Digital Receipt • GMD Technologies (+91 6264728320)
+        </div>
+      </div>
+
+      <div class="action-grid">
+        <button class="btn btn-download" onclick="downloadReceipt()">⬇️ Download</button>
+        <button class="btn btn-whatsapp" onclick="sendWhatsApp()">💬 Send on WP</button>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Powered by <a href="https://gmdtech.in" target="_blank">GMD Technologies</a>
+    </div>
+  </div>
+
+  <script>
+    const UPI_ID = "Gmdtechnologies@axl";
+    const WHATSAPP_NUMBER = "916264728320";
+
+    // Auto-fill from URL parameters if shared with custom amount (e.g. ?amount=1500&purpose=Website)
+    window.onload = function() {
+      const params = new URLSearchParams(window.location.search);
+      const amt = params.get("amount");
+      const name = params.get("name");
+      const purpose = params.get("purpose");
+
+      if (amt) {
+        document.getElementById("payAmount").value = amt;
+        updateUPILink();
+      }
+      if (name) document.getElementById("payerName").value = name;
+      if (purpose) document.getElementById("payPurpose").value = purpose;
+    };
+
+    function setAmount(val, el) {
+      document.getElementById("payAmount").value = val;
+      document.querySelectorAll(".amt-chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      updateUPILink();
+    }
+
+    function updateUPILink() {
+      const amt = document.getElementById("payAmount").value;
+      const base = `upi://pay?pa=${UPI_ID}&pn=GMD%20Technologies&cu=INR`;
+      document.getElementById("upiDeepLink").href = amt ? `${base}&am=${amt}` : base;
+    }
+
+    function copyUPI() {
+      navigator.clipboard.writeText(UPI_ID);
+      const btn = document.getElementById("copyBtn");
+      btn.innerText = "Copied ✓";
+      setTimeout(() => btn.innerText = "Copy UPI", 2000);
+    }
+
+    function generateReceipt() {
+      const name = document.getElementById("payerName").value.trim();
+      const amount = document.getElementById("payAmount").value.trim();
+      const purpose = document.getElementById("payPurpose").value.trim() || "Web / Digital Services";
+      const utr = document.getElementById("utrNumber").value.trim();
+
+      if (!name || !amount || Number(amount) <= 0) {
+        alert("Kripya apna Naam aur sahi Amount dalein.");
+        return;
+      }
+
+      if (utr.length < 10) {
+        alert("Receipt unlock karne ke liye payment ke baad mila 12-digit UTR / Reference Number zaroor dalein.");
+        return;
+      }
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("en-IN", { day: '2-digit', month: 'short', year: 'numeric' }) +
+                      ", " + now.toLocaleTimeString("en-IN", { hour: '2-digit', minute: '2-digit' });
+      const receiptId = "GMD-" + Math.floor(100000 + Math.random() * 900000);
+
+      document.getElementById("recAmount").innerText = "₹" + Number(amount).toLocaleString("en-IN");
+      document.getElementById("recId").innerText = "#" + receiptId;
+      document.getElementById("recName").innerText = name;
+      document.getElementById("recPurpose").innerText = purpose;
+      document.getElementById("recUtr").innerText = utr;
+      document.getElementById("recDate").innerText = dateStr;
+
+      document.getElementById("paymentSection").style.display = "none";
+      document.getElementById("receiptSection").style.display = "block";
+
+      // Magic Confetti Celebration
+      if (typeof confetti === "function") {
+        confetti({
+          particleCount: 90,
+          spread: 75,
+          origin: { y: 0.6 }
+        });
+      }
+    }
+
+    function downloadReceipt() {
+      const card = document.getElementById("receiptCard");
+      html2canvas(card, { scale: 2.5 }).then(canvas => {
+        const link = document.createElement("a");
+        link.download = "GMD_Receipt_" + document.getElementById("recId").innerText.re
