@@ -369,12 +369,12 @@
       <div class="spinner" id="modalSpinner"></div>
       <h3 id="modalTitle">Waiting for Approval...</h3>
       <p id="modalDesc">
-        Aapka UTR record save ho gaya hai.<br>
+        Aapka UTR record save ho gaya hai aur admin ko Telegram notification bhej di gayi hai.<br>
         Receipt ID: <b id="pendingId">-</b><br>
         Admin approve karte hi yahan receipt apne aap unlock ho jayegi.
       </p>
       <a id="wpApprovalLink" href="#" target="_blank" class="btn btn-wp-notify">
-        💬 Notify Admin on WhatsApp for Fast Approval
+        💬 Notify Admin on WhatsApp (Optional)
       </a>
       <button class="btn btn-close-modal" onclick="closeModal()">Close</button>
     </div>
@@ -452,6 +452,7 @@
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ name, amount, purpose, utr, dateText })
         });
         const data = await res.json();
